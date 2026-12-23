@@ -14,7 +14,7 @@ Newest first. This file replaces a changelog.
 
 Both clear the 1.5x bar of the keep rule (spec 14.2). The other half of the rule,
 a kernel share of at least 5% of its stage's CPU in a profile of the Go build,
-cannot be measured until kleio calls raster-go; the asm is kept on the speedup
+cannot be measured until a consumer calls raster-go; the asm is kept on the speedup
 alone and that condition is open. The hosted linux/arm64 run (the reproducible arm64
 host, spec 14.2) is in the CI log of the PR (`Short kernel bench`, asm and
 purego).
@@ -34,7 +34,7 @@ and fuzz tests passed there on the first run, and the benches were:
 | `Luma` | 10.6 ms | 0.918 ms | 11.5x |
 
 The Mac cannot run AVX2 (Rosetta does not report it), so the 9800X3D judgement
-and any AVX-512 question go through kleio's `lib-bench.yml` after merge.
+and any AVX-512 question go through a consumer's benchmark workflow after merge.
 
 **Go only, by design in v0.1.0:**
 - `Scale2to1` RGB: needs a de-interleave; the Go loop is as fast as the shipped
@@ -48,7 +48,7 @@ and any AVX-512 question go through kleio's `lib-bench.yml` after merge.
 - `Subsample1bpp`: Go only, no asm until profiling says otherwise. The sample
   phase is the pixel centre, `(2d+1)*s/(2*dstN)` per axis, not yet checked
   against gs: K0's phase probe is not done. The plan names no phase, so the centre is the
-  implementer's choice, pending K0/K3; the gs bit-equality oracle in kleio (K3) may adjust it.
+  implementer's choice, pending K0/K3; the gs bit-equality oracle in a consumer (K3) may adjust it.
 - No AVX-512 path: nothing measured to justify one. `RASTERGO_CPU=avx512`
   behaves as `avx2`.
 
@@ -61,7 +61,7 @@ against exact BT.601 is under one grey level.
 dropped, not averaged.
 
 **Limits.** `Limits{MaxPixels, MaxScratchBytes, MaxOutputBytes}`, zero is the
-default (1<<26 px, 256 MiB, 256 MiB), negative is `ErrInvalid` (owner decision
+default (1<<26 px, 256 MiB, 256 MiB), negative is `ErrInvalid` (decided in review,
 D2). No package budget.
 
 **File naming.** Kernels are `<k>.go` (reference), `<k>_amd64.go/.s`,
